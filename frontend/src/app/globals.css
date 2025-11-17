@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ====== Tema ITC base ====== */
+:root{
+  --itc-primary:#004AAD;
+  --itc-deep:#00398A;
+  --itc-cyan:#00C2FF;
+  --itc-muted:#EEF3FF;
+}
+
+html,body{ height:100%; }
+body{
+  @apply text-gray-800 bg-gradient-to-br from-[#EFF5FF] via-[#F7FAFF] to-white;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+/* Helpers reutilizables */
+.btn-primary{@apply bg-[color:var(--itc-deep)] text-white px-4 py-2 rounded-md hover:opacity-90 transition;}
+.card{@apply bg-white rounded-2xl shadow-lg border border-gray-100;}
+.badge{@apply text-xs px-2 py-0.5 rounded-full bg-[color:var(--itc-muted)] text-[color:var(--itc-deep)];}

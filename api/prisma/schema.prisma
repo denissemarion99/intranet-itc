@@ -1,0 +1,122 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Rol {
+  id       Int          @id @default(autoincrement())
+  codigo   String       @unique
+  nombre   String
+  usuarios UsuarioRol[]
+}
+
+model Usuario {
+  id                 Int                  @id @default(autoincrement())
+  nombre             String
+  email              String               @unique
+  hashContrasena     String
+  estado             String               @default("pendiente")
+  creadoEn           DateTime             @default(now())
+  actualizadoEn      DateTime             @updatedAt
+  roles              UsuarioRol[]
+  Documento          Documento[]
+  Noticia            Noticia[]
+  RepositorioUsuario RepositorioUsuario[]
+  SugerenciaReclamo  SugerenciaReclamo[]
+  Anuncio            Anuncio[] // relación con módulo Anuncio
+  ResetTokens        ResetToken[]
+}
+
+model UsuarioRol {
+  usuarioId  Int
+  rolId      Int
+  asignadoEn DateTime @default(now())
+  rol        Rol      @relation(fields: [rolId], references: [id])
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@id([usuarioId, rolId])
+}
+
+model Documento {
+  id           Int       @id @default(autoincrement())
+  titulo       String    @db.VarChar(150)
+  descripcion  String?
+  ruta_archivo String
+  categoria    String?   @db.VarChar(50)
+  autor_id     Int?
+  fecha_subida DateTime? @default(now()) @db.Timestamp(6)
+  visible      Boolean?  @default(true)
+  Usuario      Usuario?  @relation(fields: [autor_id], references: [id], onUpdate: NoAction)
+}
+
+model Noticia {
+  id                Int       @id @default(autoincrement())
+  titulo            String    @db.VarChar(150)
+  contenido         String
+  autor_id          Int?
+  fecha_publicacion DateTime? @default(now()) @db.Timestamp(6)
+  visible           Boolean?  @default(true)
+  Usuario           Usuario?  @relation(fields: [autor_id], references: [id], onUpdate: NoAction)
+}
+
+model RepositorioUsuario {
+  id           Int       @id @default(autoincrement())
+  usuario_id   Int
+  titulo       String    @db.VarChar(150)
+  descripcion  String?
+  ruta_archivo String
+  tipo_mime    String?   @db.VarChar(50)
+  tamano_bytes Int?
+  extension    String?   @db.VarChar(10)
+  fecha_subida DateTime? @default(now())
+  visible      Boolean   @default(true)
+  Usuario      Usuario   @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+}
+
+model SugerenciaReclamo {
+  id              Int       @id @default(autoincrement())
+  tipo            String?   @db.VarChar(20)
+  titulo          String    @db.VarChar(150)
+  descripcion     String
+  usuario_id      Int?
+  respuesta       String?
+  estado          String?   @default("PENDIENTE") @db.VarChar(20)
+  fecha_creacion  DateTime? @default(now()) @db.Timestamp(6)
+  fecha_respuesta DateTime? @db.Timestamp(6)
+  Usuario         Usuario?  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model Anuncio {
+  id                Int       @id @default(autoincrement())
+  titulo            String    @db.VarChar(150)
+  mensaje           String
+  autor_id          Int?
+  fecha_publicacion DateTime  @default(now())
+  fecha_expiracion  DateTime?
+  visible           Boolean   @default(true)
+  Usuario           Usuario?  @relation(fields: [autor_id], references: [id], onDelete: SetNull)
+}
+
+model audit_log {
+  id                  Int       @id @default(autoincrement())
+  tabla               String
+  accion              String
+  registro_id         Int?
+  usuario_responsable String?
+  datos_anteriores    Json?
+  datos_nuevos        Json?
+  fecha               DateTime? @default(now()) @db.Timestamp(6)
+}
+
+model ResetToken {
+  id         Int      @id @default(autoincrement())
+  usuario_id Int
+  token      String   @unique
+  expiracion DateTime
+  Usuario    Usuario  @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+}

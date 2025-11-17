@@ -1,0 +1,36 @@
+# Dependencias
+node_modules/
+frontend/node_modules/
+api/node_modules/
+
+# Next.js
+frontend/.next/
+frontend/.turbo/
+
+# NestJS Build
+api/dist/
+
+# Prisma
+api/prisma/migrations/
+*.db
+*.sqlite
+
+# Ambiente
+.env
+api/.env
+frontend/.env
+
+# Cache
+.cache/
+tmp/
+build/
+
+# Docker
+postgres-data/
+
+# VSCode
+.vscode/
+frontend/core.*
+frontend/*.29
+frontend/.next/
+frontend/node_modules/
